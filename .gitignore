@@ -1,0 +1,40 @@
+# Keil MDK 编译输出、临时文件
+*.uvopt
+*.uvoptx
+*.bak
+*.dep
+*.crf
+*.o
+*.d
+*.axf
+*.elf
+*.bin
+*.hex
+*.lst
+*.map
+*.htm
+*.sct
+*.lnp
+*.tra
+*.scvd
+*.dbgconf
+*.dbgconf.bak
+JLinkLog.txt
+*.jlink
+
+# 编译输出文件夹
+MDK-ARM/Debug/
+MDK-ARM/Release/
+
+# STM32CubeMX 临时
+*.mxproject
+~$*.ioc
+
+# VS Code
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
