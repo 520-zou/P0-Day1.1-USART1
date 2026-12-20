@@ -13,5 +13,5 @@ Keil MDK 5（勾 Use MicroLIB、C99 Mode）+ STM32CubeMX
 - [x] USART1 115200 8N1
 - [x] printf 重定向
 - [x] 上电打印 [P0] boot ok
-- [ ] 环形缓冲（下午）
-- [ ] CLI 状态机
+- [x] 环形缓冲（下午）
+- [x] CLI 状态机
