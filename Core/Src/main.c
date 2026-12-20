@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
+#include "ring_buffer.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,7 +52,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
-
+static void rb_selftest(void);   /* 上板自检函数声明 */
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -96,8 +97,12 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-printf("\r\n");
-printf("[p0] boot ok\r\n");
+  setvbuf(stdout, NULL, _IONBF, 0);   /* 关掉 stdout 缓冲，立即发送 */
+  
+  printf("\r\n");
+  printf("[p0] Day1 boot ok\r\n");
+  
+  rb_selftest();                      /* 环形缓冲自检 */
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -218,7 +223,45 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* 环形缓冲上板自检：用独立的小缓冲，不碰后面要用的 uart_rb */
+static void rb_selftest(void)
+{
+    ring_buffer_t t;                         /* 自检用的缓冲对象 */
+    uint8_t storage[8];                      /* 总长 8，可用 7 */
+    uint8_t b;                               /* 取数据临时变量 */
 
+    rb_init(&t, storage, (uint16_t)sizeof(storage));
+
+    /* 1) 空的时候取数据必须失败 */
+    if (rb_get(&t, &b)) {
+        printf("RB SELFTEST FAIL: empty get\r\n");
+        return;
+    }
+
+    /* 2) 写满 7 个 */
+    for (uint8_t i = 0; i < 7; i++) {
+        if (!rb_put(&t, i)) {
+            printf("RB SELFTEST FAIL: put %u\r\n", (unsigned)i);
+            return;
+        }
+    }
+
+    /* 3) 第 8 个必须失败（满） */
+    if (rb_put(&t, 99)) {
+        printf("RB SELFTEST FAIL: overfill\r\n");
+        return;
+    }
+
+    /* 4) 按顺序读出 0..6 */
+    for (uint8_t i = 0; i < 7; i++) {
+        if (!rb_get(&t, &b) || b != i) {
+            printf("RB SELFTEST FAIL: order %u\r\n", (unsigned)i);
+            return;
+        }
+    }
+
+    printf("RB SELFTEST PASS\r\n");
+}
 /* USER CODE END 4 */
 
 /**
